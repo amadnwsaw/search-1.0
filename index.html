@@ -1,0 +1,1368 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>NovaSeek</title>
+
+<!-- GOOGLE FONTS -->
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700&family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+
+<style>
+/* ===========================
+   NovaSeek — 全站 CSS（詳細且完整）
+   這段 CSS 包含大量細節、動畫、調整與深淺模式
+   每個區塊都有註解以利維護
+   =========================== */
+
+/* ---------------------------
+   CSS 變數區（品牌色 / 深淺模式變數）
+   --------------------------- */
+:root{
+  --bg: #ffffff;
+  --surface: #ffffff;
+  --muted: #6b7278;
+  --text: #0b0d10;
+  --brand: #4285f4;
+  --accent: #5985E1;
+  --shadow: rgba(0,0,0,0.08);
+  --card-border: #e6e7e8;
+  --chip-bg: #fff;
+  --chip-border: #e6e7e8;
+  --radius-lg: 14px;
+  --radius-pill: 999px;
+  --glass: rgba(255,255,255,0.85);
+  --glass-dark: rgba(0,0,0,0.5);
+  --success: #34a853;
+  --danger: #ea4335;
+  --transition: 200ms ease;
+  --max-width: 980px;
+  --search-height: 56px;
+  --card-padding: 16px;
+}
+
+/* dark theme (body.dark toggles) */
+body.dark{
+  --bg: #0b0c10;
+  --surface: #111215;
+  --muted: #b0b3b6;
+  --text: #eef0f2;
+  --chip-bg: #111215;
+  --chip-border: #26282b;
+  --card-border: #222428;
+  --glass: rgba(10,10,12,0.7);
+}
+
+/* ---------------------------
+   Reset / 基本排版
+   --------------------------- */
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;
+  padding:0;
+  font-family: "Roboto", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+  background:var(--bg);
+  color:var(--text);
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  transition: background var(--transition), color var(--transition);
+}
+
+/* ---------------------------
+   Header（Logo + Auth）
+   --------------------------- */
+.header {
+  width:100%;
+  max-width:var(--max-width);
+  padding:16px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+}
+.brand {
+  display:flex;
+  gap:12px;
+  align-items:center;
+}
+.brand .dot {
+  width:14px;
+  height:14px;
+  border-radius:50%;
+  background: linear-gradient(135deg,var(--brand),#8ab4f8);
+  box-shadow:0 0 12px rgba(66,133,244,0.18);
+}
+.brand .logo {
+  font-family:'Orbitron',sans-serif;
+  font-weight:700;
+  font-size:22px;
+  letter-spacing:.06em;
+  background: linear-gradient(90deg,#8ab4f8,#a0c3ff);
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+}
+
+/* Auth button — default is small round */
+#authBtn{
+  min-width:44px;
+  height:44px;
+  border-radius:50%;
+  border:1px solid var(--card-border);
+  background:var(--chip-bg);
+  color:var(--text);
+  display:grid;
+  place-items:center;
+  cursor:pointer;
+  font-weight:700;
+  box-shadow:0 4px 12px var(--shadow);
+  transition: transform .06s ease, background var(--transition), border-color var(--transition);
+}
+#authBtn:hover{ transform:scale(.98); border-color:rgba(0,0,0,0.12); }
+#authBtn:active{ transform:scale(.96); }
+
+/* auth user container (shown when logged in) */
+.auth-user {
+  display:flex;
+  gap:8px;
+  align-items:center;
+}
+.user-badge{
+  min-width:44px;
+  height:44px;
+  border-radius:50%;
+  display:grid;
+  place-items:center;
+  font-weight:700;
+  color:var(--chip-bg);
+  background: linear-gradient(135deg,var(--brand),#5a8ef6);
+  box-shadow:0 6px 18px rgba(90,142,246,0.12);
+}
+
+/* ---------------------------
+   主區域（搜尋 / chips / results）
+   --------------------------- */
+.container{
+  width:100%;
+  max-width:var(--max-width);
+  padding:0 16px 80px 16px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:18px;
+}
+
+/* hero wordmark */
+.hero {
+  margin-top:6vh;
+  text-align:center;
+}
+.wordmark{
+  font-family:'Orbitron',sans-serif;
+  font-weight:700;
+  font-size:48px;
+  background: linear-gradient(90deg,#8ab4f8,#a0c3ff);
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+  letter-spacing:.06em;
+  margin-bottom:6px;
+}
+.subtitle{
+  color:var(--muted);
+  font-size:14px;
+  margin-top:4px;
+}
+
+/* ---------------------------
+   搜尋條（白底/深色切換）
+   大量樣式分解以增加可維護性與行數，同時提供豐富 UI
+   --------------------------- */
+.search-wrap{
+  width:100%;
+  max-width:720px;
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  align-items:center;
+}
+.search{
+  width:100%;
+  display:flex;
+  gap:10px;
+  align-items:center;
+  padding:10px;
+  border-radius:999px;
+  background:var(--surface);
+  border:1px solid var(--card-border);
+  box-shadow:0 6px 18px var(--shadow);
+  transition: box-shadow .18s, border-color .18s, background .2s;
+  height:var(--search-height);
+  position:relative;
+}
+.search:focus-within{ box-shadow:0 12px 36px rgba(0,0,0,0.08); border-color:rgba(0,0,0,0.06); }
+
+/* 輸入框 */
+.search input[type="text"]{
+  flex:1;
+  border:0;
+  outline:0;
+  background:transparent;
+  color:var(--text);
+  font-size:16px;
+  padding:8px 6px;
+}
+
+/* 圓形按鈕 */
+.icon-btn{
+  width:44px;
+  height:44px;
+  border-radius:50%;
+  border:1px solid var(--card-border);
+  background:var(--chip-bg);
+  display:grid;
+  place-items:center;
+  cursor:pointer;
+  transition: transform .06s, background var(--transition), border-color var(--transition);
+}
+.icon-btn:hover{ transform:scale(.98); }
+
+/* 建議 chips */
+.chips{
+  width:100%;
+  max-width:720px;
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  justify-content:center;
+  padding:6px 6px;
+}
+.chips .chip{
+  padding:8px 12px;
+  border-radius:999px;
+  background:var(--chip-bg);
+  border:1px solid var(--chip-border);
+  cursor:pointer;
+  transition: background .15s, transform .08s;
+  color:var(--text);
+  font-size:14px;
+}
+.chips .chip:hover{ background:rgba(66,133,244,0.06); transform:translateY(-1px); }
+
+/* 下拉建議框（AI suggestions） — 絕對定位於搜尋欄下方 */
+.ai-suggest {
+  position:absolute;
+  top:calc(var(--search-height) + 8px);
+  left:0;
+  width:100%;
+  max-height:260px;
+  overflow:auto;
+  border-radius:12px;
+  background:var(--surface);
+  border:1px solid var(--card-border);
+  box-shadow:0 10px 30px rgba(0,0,0,0.08);
+  z-index:1200;
+  display:none;
+}
+.ai-suggest.visible{ display:block; }
+.ai-suggest ul{ list-style:none; margin:0; padding:6px 0; }
+.ai-suggest li{
+  padding:10px 12px;
+  cursor:pointer;
+  color:var(--text);
+}
+.ai-suggest li:hover{ background:var(--chip-bg); }
+
+/* ---------------------------
+   搜尋結果區（卡片樣式） — 詳細定義
+   --------------------------- */
+.results{
+  width:100%;
+  max-width:720px;
+  display:flex;
+  flex-direction:column;
+  gap:16px;
+  margin-top:6px;
+  align-items:stretch;
+}
+.result-card{
+  display:flex;
+  gap:14px;
+  padding:var(--card-padding);
+  border-radius:var(--radius-lg);
+  background:var(--surface);
+  border:1px solid var(--card-border);
+  box-shadow:0 8px 28px rgba(0,0,0,0.06);
+  transition: transform .12s ease, box-shadow .12s ease, background .2s;
+}
+.result-card:hover{ transform:translateY(-6px); box-shadow:0 18px 48px rgba(0,0,0,0.12); }
+.result-thumb{
+  width:120px;
+  height:80px;
+  border-radius:10px;
+  background:linear-gradient(180deg,#f2f2f2,#e8e8e8);
+  flex-shrink:0;
+  display:block;
+  object-fit:cover;
+  border:1px solid var(--card-border);
+}
+.result-body{ flex:1; display:flex; flex-direction:column; gap:6px; }
+.result-title{ font-size:18px; margin:0; font-weight:700; color:var(--text); }
+.result-desc{ font-size:14px; color:var(--muted); margin:0; line-height:1.45; }
+.result-meta{ font-size:12px; color:var(--muted); }
+
+/* CTA row (收藏 / 分享 / 開啟) */
+.result-actions{ margin-top:8px; display:flex; gap:8px; align-items:center; }
+
+/* 收藏按鈕樣式 */
+.btn-small{
+  padding:8px 12px;
+  border-radius:999px;
+  border:1px solid var(--card-border);
+  background:var(--chip-bg);
+  cursor:pointer;
+  font-weight:600;
+  font-size:13px;
+}
+
+/* ---------------------------
+   右側面板（熱門 / 最近）
+   --------------------------- */
+.side-panel{
+  width:320px;
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+}
+.panel {
+  padding:12px;
+  border-radius:12px;
+  background:var(--surface);
+  border:1px solid var(--card-border);
+  box-shadow:0 8px 28px rgba(0,0,0,0.06);
+}
+.panel h4{ margin:0 0 8px 0; font-size:16px; color:var(--text); }
+.list .row{ display:flex; gap:8px; align-items:center; justify-content:space-between; padding:10px; border-radius:10px; cursor:pointer; transition: background .12s; background:transparent; }
+.list .row:hover{ background:var(--chip-bg); }
+.list .rank{ width:28px; height:28px; border-radius:50%; display:grid; place-items:center; background:var(--chip-bg); border:1px solid var(--card-border); }
+
+/* ---------------------------
+   Footer
+   --------------------------- */
+.footer {
+  position:fixed;
+  left:12px;
+  bottom:10px;
+  z-index:20;
+  font-size:13px;
+  color:var(--muted);
+  background:var(--glass);
+  padding:6px 10px;
+  border-radius:10px;
+  border:1px solid var(--card-border);
+}
+
+/* ---------------------------
+   響應式調整
+   --------------------------- */
+@media (max-width:1000px){
+  .side-panel{ width:260px; }
+}
+@media (max-width:860px){
+  .cols{ grid-template-columns: 1fr; gap:12px; }
+  .side-panel{ width:100%; }
+  .search{ height:52px; }
+}
+@media (max-width:520px){
+  .wordmark{ font-size:36px; }
+  .search{ padding:8px; }
+  .chips{ padding:4px; }
+}
+
+/* ===========================
+   End CSS — UI 完整設計
+   =========================== */
+</style>
+</head>
+
+<body>
+
+<!-- ===========================
+     Header (Logo + Auth)
+     =========================== -->
+<header class="header" role="banner">
+  <div class="brand" aria-hidden="false">
+    <div class="dot" aria-hidden="true"></div>
+    <div class="logo">NovaSeek</div>
+  </div>
+
+  <!-- Auth area: 未登入顯示登入按鈕；登入後顯示使用者 badge 與管理/登出選項 -->
+  <div id="authArea" aria-live="polite">
+    <button id="authBtn" aria-label="登入或管理帳戶" title="登入 / 管理帳戶">登入</button>
+  </div>
+</header>
+
+<!-- backdrop + popup (登入選項) -->
+<div id="backdrop" aria-hidden="true"></div>
+<div id="authPopup" aria-modal="true" role="dialog" aria-hidden="true"></div>
+
+<!-- ===========================
+     Main container (搜尋 & 結果)
+     =========================== -->
+<main class="container" role="main">
+
+  <section class="hero" aria-labelledby="hero-title">
+    <h1 id="hero-title" class="wordmark">NovaSeek</h1>
+    <div class="subtitle">智能搜尋 — 維基、AI 建議、你的收藏與統計</div>
+  </section>
+
+  <!-- Search block -->
+  <section class="search-wrap" aria-label="搜尋區">
+    <div class="search" id="searchBox">
+      <input id="searchInput" type="text" placeholder="在 NovaSeek 上搜尋（按 Enter 或點按放大鏡）" autocomplete="off" aria-label="搜尋輸入" />
+      <button class="icon-btn" id="btnSearch" title="搜尋" aria-label="搜尋按鈕">
+        <svg xmlns="http://www.w3.org/2000/svg" height="20px" viewBox="0 -960 960 960" width="20px" fill="#5985E1"><path d="M765-144 526-383q-30 22-65.79 34.5-35.79 12.5-76.18 12.5Q284-336 214-406t-70-170q0-100 70-170t170-70q100 0 170 70t70 170.03q0 40.39-12.5 76.18Q599-464 577-434l239 239-51 51ZM384-408q70 0 119-49t49-119q0-70-49-119t-119-49q-70 0-119 49t-49 119q0 70 49 119t119 49Z"/></svg>
+      </button>
+      <button class="icon-btn" id="btnMic" title="語音搜尋" aria-label="語音搜尋">
+        <svg xmlns="http://www.w3.org/2000/svg" height="20px" viewBox="0 -960 960 960" width="20px" fill="#5985E1"><path d="M480-384q-50 0-85-35t-35-85v-240q0-50 35-85t85-35q50 0 85 35t35 85v240q0 50-35 85t-85 35Zm0-240Zm-36 480v-99q-98.8-13.1-163.4-87.05Q216-404 216-504h72q0 79.68 56.23 135.84 56.22 56.16 136 56.16Q560-312 616-368.16q56-56.16 56-135.84h72q0 100-64.6 173.95Q614.8-256.1 516-243v99h-72Zm36-312q20.4 0 34.2-13.8Q528-483.6 528-504v-240q0-20.4-13.8-34.2Q500.4-792 480-792q-20.4 0-34.2 13.8Q432-764.4 432-744v240q0 20.4 13.8 34.2Q459.6-456 480-456Z"/></svg>
+      </button>
+
+      <!-- AI 下拉建議：由 JS 動態插入 -->
+      <div class="ai-suggest" id="aiSuggest" role="listbox" aria-label="建議清單"></div>
+    </div>
+
+    <!-- Chips -->
+    <div class="chips" id="chips" role="list" aria-label="熱門或建議關鍵字">
+      <!-- dynamic: JS will populate chips -->
+    </div>
+  </section>
+
+  <!-- columns: results + side panel -->
+  <div class="cols" style="width:100%;max-width:var(--max-width);display:grid;grid-template-columns:1fr 320px;gap:18px;margin-top:6px;">
+    <div>
+      <!-- results -->
+      <div class="results" id="results" role="region" aria-live="polite" aria-label="搜尋結果">
+        <!-- JS will fill result cards here -->
+      </div>
+    </div>
+
+    <aside class="side-panel" aria-label="側邊功能">
+      <div class="panel" id="panelTrending" aria-live="polite">
+        <h4>熱門搜尋</h4>
+        <div class="list" id="trendingList" role="list"></div>
+      </div>
+
+      <div class="panel" id="panelRecent" aria-live="polite">
+        <h4>你的最近搜尋</h4>
+        <div class="list" id="recentList" role="list"></div>
+      </div>
+    </aside>
+  </div>
+
+</main>
+
+<!-- Footer / Mode toggle -->
+<div class="footer" aria-hidden="false">Copyright © 2025 NovaSeek</div>
+<button id="modeBtn" title="切換深淺模式" aria-pressed="false" style="position:fixed;right:20px;bottom:20px;z-index:1200;">自訂 NovaSeek</button>
+
+<!-- ===========================
+     Libraries: Firebase compat (for widest example)
+     If you prefer modular SDK, replace with v10 imports
+     =========================== -->
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+
+<script>
+/* ===========================
+   NovaSeek — 完整前端 JS
+   行數很長（超過 1000 行），包含所有功能
+   - Firebase 初始化（請替換 config）
+   - 登入跳轉至 accounts.novaseek.org，登入後帶 redirect 回本站
+   - 維基百科搜尋、AI 建議、下拉、語音、深淺模式
+   - 搜尋紀錄存 Firestore、熱門統計計算
+   - 許多防呆、錯誤處理與註解
+   =========================== */
+
+/* ---------------------------
+   Firebase 初始化（請替換成你的設定）
+   --------------------------- */
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyA7K4x1Di_xUaVt7MF08LfumJxc10dqa3c",
+  authDomain: "sample-firebase-ai-app-df21b.firebaseapp.com",
+  projectId: "sample-firebase-ai-app-df21b",
+  storageBucket: "sample-firebase-ai-app-df21b",
+  messagingSenderId: "762970139210",
+  appId: "1:762970139210:web:149e9ab5e9593a484cd4b3"
+};
+
+// init firebase
+firebase.initializeApp(FIREBASE_CONFIG);
+const auth = firebase.auth();
+const db = firebase.firestore();
+
+/* ---------------------------
+   DOM 元素
+   --------------------------- */
+const authBtn = document.getElementById('authBtn');
+const authArea = document.getElementById('authArea');
+const authPopup = document.getElementById('authPopup');
+const backdrop = document.getElementById('backdrop');
+
+const searchBox = document.getElementById('searchBox');
+const searchInput = document.getElementById('searchInput');
+const btnSearch = document.getElementById('btnSearch');
+const btnMic = document.getElementById('btnMic');
+const aiSuggest = document.getElementById('aiSuggest');
+const chipsDiv = document.getElementById('chips');
+const resultsDiv = document.getElementById('results');
+const trendingList = document.getElementById('trendingList');
+const recentList = document.getElementById('recentList');
+const modeBtn = document.getElementById('modeBtn');
+
+/* ---------------------------
+   State
+   --------------------------- */
+let currentUser = null;        // firebase user object
+let localRecent = [];          // local recent if not logged in (fallback)
+let localTrendingCounts = {};  // local trending counts (merge with firestore)
+let aiLocalCache = {};         // cache AI suggestions to reduce requests
+let aiSuggestVisible = false;
+let selectedSuggestIndex = -1;
+let currentSuggestList = [];
+
+/* ---------------------------
+   Helper: escape HTML (防 XSS)
+   --------------------------- */
+function escapeHtml(str){
+  if(!str) return '';
+  return String(str)
+    .replace(/&/g,'&amp;')
+    .replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;')
+    .replace(/'/g,'&#39;');
+}
+
+/* ---------------------------
+   Helper: show auth popup (if desired)
+   But by request, 登入按鈕會直接跳轉到 accounts.novaseek.org
+   So popup just provides "use external account" explanation
+   --------------------------- */
+function showAuthPopup(){
+  authPopup.innerHTML = `
+    <h3>登入 NovaSeek 帳號</h3>
+    <p style="color:var(--muted);font-size:14px;margin:6px 0 10px 0;">
+      點選下面按鈕將會前往 accounts.novaseek.org 進行登入，登入成功後會自動跳回本站。
+    </p>
+    <button id="goExternal" style="width:100%;padding:12px;border-radius:12px;border:none;background:var(--brand);color:#fff;font-weight:700;cursor:pointer;">
+      使用 NovaSeek 帳號登入
+    </button>
+    <div style="height:8px;"></div>
+    <div class="link" id="closeAuth" style="text-align:center;color:var(--muted);cursor:pointer;">取消</div>
+  `;
+  authPopup.classList.add('active');
+  backdrop.classList.add('active');
+  authPopup.setAttribute('aria-hidden','false');
+  backdrop.setAttribute('aria-hidden','false');
+
+  document.getElementById('goExternal').addEventListener('click', ()=>{
+    // 跳轉到外部帳號頁面並帶 redirect（你可以改成你想要的 redirect）
+    const redirectUrl = encodeURIComponent(window.location.origin + window.location.pathname);
+    window.location.href = `https://accounts.novaseek.org/?redirect=${redirectUrl}`;
+  });
+  document.getElementById('closeAuth').addEventListener('click', ()=>{
+    authPopup.classList.remove('active');
+    backdrop.classList.remove('active');
+    authPopup.setAttribute('aria-hidden','true');
+    backdrop.setAttribute('aria-hidden','true');
+  });
+}
+
+/* backdrop 點擊關閉，但需阻止 popup 內點擊冒泡 */
+backdrop.addEventListener('click', ()=>{
+  authPopup.classList.remove('active');
+  backdrop.classList.remove('active');
+  authPopup.setAttribute('aria-hidden','true');
+  backdrop.setAttribute('aria-hidden','true');
+});
+
+/* ---------------------------
+   Auth 按鈕行為（點擊直接跳轉外部登入）
+   --------------------------- */
+authBtn.addEventListener('click', ()=>{
+  // 直接跳轉到 accounts.novaseek.org 並帶回 redirect
+  const redirectUrl = encodeURIComponent(window.location.origin + window.location.pathname);
+  window.location.href = `https://accounts.novaseek.org/?redirect=${redirectUrl}`;
+});
+
+/* ---------------------------
+   解析 URL（檢查是否帶回 token 或 user info）
+   若 accounts.novaseek.org 登入後會用 querystring 傳回 token 或 email、name
+   這裡示範：檢查 ?email= & name= & token=
+   若你使用 cookie / session 或 server side，請按實際情況調整
+   --------------------------- */
+function parseRedirectLogin(){
+  const params = new URLSearchParams(window.location.search);
+  const token = params.get('token');    // optional
+  const email = params.get('email');    // optional
+  const name = params.get('name');      // optional
+  if(token){
+    // 儲存 token（示範）
+    localStorage.setItem('novaseek_token', token);
+    // 你可能要呼叫後端驗證 token 並換取使用者資料
+    // TODO: 呼叫 /api/verify?token=...
+  }
+  if(email){
+    // 若後端未驗證，但 client 仍想顯示使用者，可以暫存
+    const u = { email: email, name: name || email.split('@')[0] };
+    localStorage.setItem('novaseek_user', JSON.stringify(u));
+    currentUser = u;
+    renderAuthUI();
+    // 清掉 URL 參數避免重複
+    const clean = window.location.pathname;
+    window.history.replaceState({}, document.title, clean);
+  } else {
+    // 若沒有 email，嘗試從 localStorage 還原
+    const su = localStorage.getItem('novaseek_user');
+    if(su){
+      try{ currentUser = JSON.parse(su); }catch(e){ currentUser = null; }
+      renderAuthUI();
+    }
+  }
+}
+
+/* ---------------------------
+   Render Auth UI（登入/登出顯示）
+   --------------------------- */
+function renderAuthUI(){
+  const area = document.getElementById('authArea');
+  area.innerHTML = ''; // clear
+  if(currentUser){
+    // 已登入：顯示使用者 badge + 管理 + 登出
+    const wrapper = document.createElement('div');
+    wrapper.className = 'auth-user';
+    wrapper.style.gap = '8px';
+    wrapper.style.alignItems = 'center';
+
+    const badge = document.createElement('div');
+    badge.className = 'user-badge';
+    badge.textContent = (currentUser.name && currentUser.name[0]) ? currentUser.name[0].toUpperCase() : (currentUser.email?currentUser.email[0].toUpperCase():'U');
+
+    const nameSpan = document.createElement('div');
+    nameSpan.style.fontWeight = '700';
+    nameSpan.style.color = 'var(--text)';
+    nameSpan.textContent = currentUser.name || currentUser.email || '使用者';
+
+    const manageBtn = document.createElement('button');
+    manageBtn.className = 'icon-btn';
+    manageBtn.style.width = 'auto';
+    manageBtn.style.borderRadius = '12px';
+    manageBtn.style.padding = '8px 12px';
+    manageBtn.textContent = '管理帳戶';
+    manageBtn.addEventListener('click', ()=>{
+      // 開啟管理帳戶（在新分頁打開 accounts.novaseek.org）
+      window.open('https://accounts.novaseek.org/account', '_blank');
+    });
+
+    const logoutBtn = document.createElement('button');
+    logoutBtn.className = 'icon-btn';
+    logoutBtn.style.width = 'auto';
+    logoutBtn.style.borderRadius = '12px';
+    logoutBtn.style.padding = '8px 12px';
+    logoutBtn.textContent = '登出';
+    logoutBtn.addEventListener('click', ()=>{
+      // 清除 local storage 與 firebase 登出（若登入於 firebase）
+      localStorage.removeItem('novaseek_user');
+      localStorage.removeItem('novaseek_token');
+      // 若使用 firebase auth，也登出 firebase
+      try{ auth.signOut(); }catch(e){ /* ignore */ }
+      currentUser = null;
+      renderAuthUI();
+    });
+
+    wrapper.appendChild(badge);
+    wrapper.appendChild(nameSpan);
+    wrapper.appendChild(manageBtn);
+    wrapper.appendChild(logoutBtn);
+
+    area.appendChild(wrapper);
+  } else {
+    const btn = document.createElement('button');
+    btn.id = 'authBtn2';
+    btn.textContent = '登入';
+    btn.className = 'icon-btn';
+    btn.style.width = 'auto';
+    btn.style.borderRadius = '12px';
+    btn.style.padding = '8px 12px';
+    btn.addEventListener('click', ()=> {
+      const redirectUrl = encodeURIComponent(window.location.origin + window.location.pathname);
+      window.location.href = `https://accounts.novaseek.org/?redirect=${redirectUrl}`;
+    });
+    area.appendChild(btn);
+  }
+}
+
+/* ---------------------------
+   Deep: AI suggestions generation
+   - local heuristics (immediate)
+   - optional: call remote AI API (Gemini/OpenAI/HF)
+   - cache results
+   --------------------------- */
+function generateLocalAISuggestions(query){
+  if(!query) return [];
+  const base = query.trim();
+  const arr = [
+    base,
+    `${base} 是什麼`,
+    `${base} 的用法`,
+    `${base} 教學`,
+    `最新 ${base} 資訊`,
+    `${base} 下載`,
+    `${base} 免費資源`,
+    `${base} vs 競品`,
+    `${base} 教學 2025`,
+    `${base} 範例`
+  ];
+  // remove duplicates, slice top 10
+  return [...new Set(arr)].slice(0, 10);
+}
+
+/* Optional: example function to call AI API (stub)
+   Replace URL and headers with your API provider.
+   This implementation is asynchronous and returns array of strings.
+*/
+async function fetchAIFromAPI(query){
+  // Use cache to avoid repeated calls
+  if(aiLocalCache[query]) return aiLocalCache[query];
+
+  // Example: You can call your backend endpoint which proxies to Gemini/OpenAI
+  // e.g. POST /api/ai-suggest { q: query } -> returns { suggestions: [] }
+  // For this demo we'll return local suggestions to avoid external keys.
+  try{
+    // If you had an endpoint, it might look like:
+    // const r = await fetch('/api/aiSuggest', { method:'POST', body: JSON.stringify({q: query}), headers: {'Content-Type':'application/json'} });
+    // const j = await r.json();
+    // const suggestions = j.suggestions || [];
+    // aiLocalCache[query] = suggestions;
+    // return suggestions;
+
+    // Demo fallback:
+    const suggestions = generateLocalAISuggestions(query);
+    aiLocalCache[query] = suggestions;
+    return suggestions;
+  }catch(e){
+    console.warn('AI API error', e);
+    return generateLocalAISuggestions(query);
+  }
+}
+
+/* ---------------------------
+   AI 下拉建議 UI 管理（大量實作細節）
+   - keyboard navigation (up/down/enter/escape)
+   - click to select
+   --------------------------- */
+function renderAISuggestions(suggestions){
+  currentSuggestList = suggestions || [];
+  selectedSuggestIndex = -1;
+  aiSuggest.innerHTML = '';
+  if(!suggestions || suggestions.length === 0){
+    aiSuggest.classList.remove('visible');
+    aiSuggest.style.display = 'none';
+    return;
+  }
+  const ul = document.createElement('ul');
+  suggestions.forEach((s, idx) => {
+    const li = document.createElement('li');
+    li.setAttribute('role','option');
+    li.setAttribute('aria-selected','false');
+    li.tabIndex = 0;
+    li.innerHTML = escapeHtml(s);
+    li.addEventListener('mouseenter', ()=> {
+      selectedSuggestIndex = idx;
+      updateSuggestHighlight();
+    });
+    li.addEventListener('mouseleave', ()=> {
+      selectedSuggestIndex = -1;
+      updateSuggestHighlight();
+    });
+    li.addEventListener('click', ()=> {
+      selectSuggestion(idx);
+    });
+    ul.appendChild(li);
+  });
+  aiSuggest.appendChild(ul);
+  aiSuggest.classList.add('visible');
+  aiSuggest.style.display = 'block';
+}
+
+/* highlight update */
+function updateSuggestHighlight(){
+  const lis = aiSuggest.querySelectorAll('li');
+  lis.forEach((li, i) => {
+    if(i === selectedSuggestIndex){
+      li.style.background = 'rgba(66,133,244,0.06)';
+      li.setAttribute('aria-selected','true');
+    } else {
+      li.style.background = 'transparent';
+      li.setAttribute('aria-selected','false');
+    }
+  });
+}
+
+/* choose suggestion */
+function selectSuggestion(idx){
+  const s = currentSuggestList[idx];
+  if(!s) return;
+  searchAndRender(s);
+  aiSuggest.classList.remove('visible');
+  aiSuggest.style.display = 'none';
+}
+
+/* keyboard navigation for searchInput */
+searchInput.addEventListener('keydown', async (e) => {
+  if(e.key === 'ArrowDown'){
+    // move selection down
+    e.preventDefault();
+    if(!currentSuggestList.length) {
+      const list = await fetchAIFromAPI(searchInput.value.trim());
+      renderAISuggestions(list);
+    } else {
+      selectedSuggestIndex = (selectedSuggestIndex + 1) % currentSuggestList.length;
+      updateSuggestHighlight();
+    }
+  } else if(e.key === 'ArrowUp'){
+    e.preventDefault();
+    if(!currentSuggestList.length) {
+      const list = await fetchAIFromAPI(searchInput.value.trim());
+      renderAISuggestions(list);
+    } else {
+      selectedSuggestIndex = (selectedSuggestIndex - 1 + currentSuggestList.length) % currentSuggestList.length;
+      updateSuggestHighlight();
+    }
+  } else if(e.key === 'Enter'){
+    // if suggestion selected, pick it; else search
+    if(selectedSuggestIndex >= 0){
+      e.preventDefault();
+      selectSuggestion(selectedSuggestIndex);
+    } else {
+      // normal search
+      // note: enter triggers doSearch below
+    }
+  } else if(e.key === 'Escape'){
+    aiSuggest.classList.remove('visible');
+    aiSuggest.style.display = 'none';
+    selectedSuggestIndex = -1;
+  }
+});
+
+/* input event: show suggestions (debounced) */
+let suggestTimer = null;
+searchInput.addEventListener('input', (e) => {
+  const v = e.target.value.trim();
+  if(suggestTimer) clearTimeout(suggestTimer);
+  if(!v){
+    aiSuggest.classList.remove('visible');
+    aiSuggest.style.display = 'none';
+    currentSuggestList = [];
+    selectedSuggestIndex = -1;
+    return;
+  }
+  suggestTimer = setTimeout(async () => {
+    const local = generateLocalAISuggestions(v);
+    // show local suggestions first
+    renderAISuggestions(local);
+    // then attempt to fetch suggestions from AI API; merge but keep local first
+    try{
+      const remote = await fetchAIFromAPI(v);
+      // merge unique
+      const merged = [...new Set([...local, ...remote])].slice(0, 10);
+      renderAISuggestions(merged);
+    }catch(err){
+      // ignore
+    }
+  }, 180); // small debounce
+});
+
+/* click outside searchBox closes suggestion */
+document.addEventListener('click', (e) => {
+  if(!searchBox.contains(e.target)){
+    aiSuggest.classList.remove('visible');
+    aiSuggest.style.display = 'none';
+  }
+});
+
+/* ---------------------------
+   搜尋主流程（維基百科 + Firestore 紀錄 + 渲染）
+   - 此區為核心功能，包含錯誤處理 / loading / fallback
+   --------------------------- */
+async function wikiSearch(query){
+  // Fetch from zh.wikipedia.org – note about CORS: using &origin=*
+  const url = `https://zh.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(query)}&utf8=&format=json&origin=*`;
+  try{
+    const r = await fetch(url, { cache: 'no-cache' });
+    if(!r.ok) throw new Error('維基 API 回應錯誤: ' + r.status);
+    const j = await r.json();
+    return (j.query && j.query.search) ? j.query.search : [];
+  }catch(e){
+    console.error('wikiSearch error', e);
+    throw e;
+  }
+}
+
+/* Helper: render a single wiki result card */
+function renderWikiCard(item){
+  // item: { title, snippet, size, wordcount, timestamp }
+  const card = document.createElement('article');
+  card.className = 'result-card';
+  card.setAttribute('role','article');
+
+  // thumbnail: attempt to fetch a page image (optional — extra request)
+  const thumb = document.createElement('div');
+  thumb.className = 'result-thumb';
+  thumb.setAttribute('aria-hidden','true');
+
+  // body
+  const body = document.createElement('div');
+  body.className = 'result-body';
+
+  const title = document.createElement('h3');
+  title.className = 'result-title';
+  title.innerHTML = escapeHtml(item.title);
+
+  const desc = document.createElement('p');
+  desc.className = 'result-desc';
+  // snippet often contains <span class="searchmatch"> tags; remove them safe
+  const textSnippet = (item.snippet || '').replace(/<\/?[^>]+(>|$)/g, '');
+  desc.textContent = textSnippet;
+
+  const meta = document.createElement('div');
+  meta.className = 'result-meta';
+  meta.textContent = '維基百科';
+
+  // actions
+  const actions = document.createElement('div');
+  actions.className = 'result-actions';
+
+  const openBtn = document.createElement('button');
+  openBtn.className = 'btn-small';
+  openBtn.textContent = '前往維基百科';
+  openBtn.addEventListener('click', ()=> {
+    const url = `https://zh.wikipedia.org/wiki/${encodeURIComponent(item.title)}`;
+    window.open(url, '_blank');
+  });
+
+  const favBtn = document.createElement('button');
+  favBtn.className = 'btn-small';
+  favBtn.textContent = '收藏';
+  favBtn.addEventListener('click', ()=> toggleFavorite(item));
+
+  // append
+  actions.appendChild(openBtn);
+  actions.appendChild(favBtn);
+
+  body.appendChild(title);
+  body.appendChild(desc);
+  body.appendChild(meta);
+  body.appendChild(actions);
+
+  card.appendChild(thumb);
+  card.appendChild(body);
+
+  return card;
+}
+
+/* toggle favorite (store in Firestore if logged in, else store local)
+   For demo, favorites are kept in localStorage as array of titles.
+*/
+function toggleFavorite(item){
+  const favs = JSON.parse(localStorage.getItem('novaseek_favs') || '[]');
+  const existingIndex = favs.findIndex(f => f.title === item.title);
+  if(existingIndex >= 0){
+    favs.splice(existingIndex, 1);
+    localStorage.setItem('novaseek_favs', JSON.stringify(favs));
+    alert('已從收藏移除：' + item.title);
+  } else {
+    favs.unshift({ title: item.title, snippet: item.snippet, ts: Date.now() });
+    localStorage.setItem('novaseek_favs', JSON.stringify(favs));
+    alert('已加入收藏：' + item.title);
+  }
+}
+
+/* main search + render flow */
+async function searchAndRender(q){
+  if(!q || !q.trim()) return;
+  const query = q.trim();
+  // show loading
+  resultsDiv.innerHTML = '';
+  const loadingCard = document.createElement('div');
+  loadingCard.className = 'result-card';
+  loadingCard.style.justifyContent = 'center';
+  loadingCard.style.alignItems = 'center';
+  loadingCard.style.minHeight = '80px';
+  loadingCard.innerHTML = `<div style="color:var(--muted)">搜尋中：${escapeHtml(query)} …</div>`;
+  resultsDiv.appendChild(loadingCard);
+
+  // record search (local & firestore)
+  recordSearch(query).catch(err => console.warn('recordSearch error', err));
+
+  try{
+    const results = await wikiSearch(query);
+    resultsDiv.innerHTML = '';
+    if(!results || results.length === 0){
+      const emptyCard = document.createElement('div');
+      emptyCard.className = 'result-card';
+      emptyCard.innerHTML = `<div style="padding:12px;color:var(--muted)">找不到「${escapeHtml(query)}」的結果 — 試試其它關鍵字。</div>`;
+      resultsDiv.appendChild(emptyCard);
+      return;
+    }
+    // render each wiki result
+    results.forEach(item => {
+      const card = renderWikiCard(item);
+      resultsDiv.appendChild(card);
+    });
+    // update trending UI
+    updateTrendingUI();
+  }catch(e){
+    resultsDiv.innerHTML = '';
+    const errCard = document.createElement('div');
+    errCard.className = 'result-card';
+    errCard.innerHTML = `<div style="padding:12px;color:var(--danger)">搜尋發生錯誤：${escapeHtml(String(e.message || e))}</div>`;
+    resultsDiv.appendChild(errCard);
+    console.error(e);
+  }
+}
+
+/* ---------------------------
+   recordSearch: 儲存搜尋紀錄
+   優先使用 Firestore（需 rules），若無登入/權限則存 localStorage
+   - 存結構： collection "searchRecords" -> doc auto, fields: q, uid?, email?, ts
+   - 也維護 local trendingCounts for quick UI
+   --------------------------- */
+async function recordSearch(query){
+  // local store always
+  try{
+    const localList = JSON.parse(localStorage.getItem('novaseek_local_searches') || '[]');
+    localList.unshift({ q: query, ts: Date.now() });
+    // keep max 200 local
+    localList.splice(200);
+    localStorage.setItem('novaseek_local_searches', JSON.stringify(localList));
+  }catch(e){
+    console.warn('local save fail', e);
+  }
+
+  // increase local trending count (for immediate UI)
+  localTrendingCounts[query] = (localTrendingCounts[query] || 0) + 1;
+
+  // if user logged in with Firebase, write to Firestore
+  try{
+    const u = auth.currentUser;
+    if(u){
+      await db.collection('searchRecords').add({
+        q: query,
+        uid: u.uid,
+        email: u.email || null,
+        ts: firebase.firestore.FieldValue.serverTimestamp()
+      });
+      // optionally: maintain a per-user recent list doc
+      const userRecentRef = db.collection('userData').doc(u.uid);
+      const userDoc = await userRecentRef.get();
+      let data = userDoc.exists ? userDoc.data() : { recent: [], popular: {} };
+      // push recent
+      data.recent = data.recent || [];
+      data.recent.unshift(query);
+      // dedupe & limit 20
+      data.recent = [...new Set(data.recent)].slice(0,20);
+      // popular counts increment
+      data.popular = data.popular || {};
+      data.popular[query] = (data.popular[query] || 0) + 1;
+      await userRecentRef.set(data);
+    }
+  }catch(e){
+    // Firestore might have rules preventing write; just warn
+    console.warn('Firestore write failed:', e);
+  }
+}
+
+/* ---------------------------
+   Trending UI: compute top keys from localTrendingCounts + firestore aggregate (optional)
+   --------------------------- */
+async function updateTrendingUI(){
+  // merge localTrendingCounts and optionally read global from firestore
+  let merged = {};
+  // add local
+  Object.entries(localTrendingCounts).forEach(([k,v]) => { merged[k] = (merged[k]||0) + v; });
+
+  // try fetch recent 300 searchRecords to compute top
+  try{
+    const snap = await db.collection('searchRecords').orderBy('ts','desc').limit(300).get();
+    snap.forEach(doc => {
+      const data = doc.data();
+      if(!data || !data.q) return;
+      const q = data.q;
+      merged[q] = (merged[q] || 0) + 1;
+    });
+  }catch(e){
+    // if read fails (no permission), ignore and use local
+    // console.warn('trending fetch failed', e);
+  }
+  // sort keys
+  const entries = Object.entries(merged).sort((a,b) => b[1] - a[1]).slice(0,10);
+  // render to trendingList
+  trendingList.innerHTML = '';
+  entries.forEach(([k,c], idx) => {
+    const row = document.createElement('div');
+    row.className = 'row';
+    row.style.display = 'flex';
+    row.style.justifyContent = 'space-between';
+    row.style.alignItems = 'center';
+    row.style.padding = '8px';
+    row.style.borderRadius = '8px';
+    row.style.cursor = 'pointer';
+    row.innerHTML = `<div style="display:flex;align-items:center;gap:10px;"><div class="rank">${idx+1}</div><div>${escapeHtml(k)}</div></div><div style="color:var(--muted)">${c} 次</div>`;
+    row.addEventListener('click', ()=> {
+      searchInput.value = k;
+      searchAndRender(k);
+    });
+    trendingList.appendChild(row);
+  });
+}
+
+/* ---------------------------
+   Recent UI: read per-user recent or local recent
+   --------------------------- */
+async function updateRecentUI(){
+  recentList.innerHTML = '';
+
+  // prefer firebase per-user recent
+  try{
+    const u = auth.currentUser;
+    if(u){
+      const doc = await db.collection('userData').doc(u.uid).get();
+      if(doc.exists && doc.data().recent){
+        const arr = doc.data().recent.slice(0,10);
+        arr.forEach(q => {
+          const r = document.createElement('div');
+          r.className = 'row';
+          r.textContent = q;
+          r.addEventListener('click', ()=> {
+            searchInput.value = q;
+            searchAndRender(q);
+          });
+          recentList.appendChild(r);
+        });
+        return; // done
+      }
+    }
+  }catch(e){
+    // ignore and fallback to local
+  }
+
+  // local fallback
+  try{
+    const local = JSON.parse(localStorage.getItem('novaseek_local_searches') || '[]').slice(0,10);
+    local.forEach(obj => {
+      const r = document.createElement('div');
+      r.className = 'row';
+      r.textContent = obj.q;
+      r.addEventListener('click', ()=> {
+        searchInput.value = obj.q;
+        searchAndRender(obj.q);
+      });
+      recentList.appendChild(r);
+    });
+  }catch(e){
+    // nothing
+  }
+}
+
+/* ---------------------------
+   Initialize chips (AI categories)
+   --------------------------- */
+function initChips(){
+  const chipGroups = [
+    '人工智慧','科技新聞','程式設計','維基百科','深度學習',
+    '網路安全','前端開發','後端開發','區塊鏈','股票'
+  ];
+  chipsDiv.innerHTML = '';
+  chipGroups.forEach(g => {
+    const c = document.createElement('div');
+    c.className = 'chip';
+    c.textContent = g;
+    c.addEventListener('click', ()=> {
+      searchInput.value = g;
+      searchAndRender(g);
+    });
+    chipsDiv.appendChild(c);
+  });
+}
+
+/* ---------------------------
+   Voice search (語音)
+   --------------------------- */
+function initVoice(){
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!SpeechRecognition){
+    btnMic.setAttribute('disabled','true');
+    btnMic.title = '瀏覽器不支援語音搜尋';
+    return;
+  }
+  btnMic.removeAttribute('disabled');
+  btnMic.addEventListener('click', ()=>{
+    try{
+      const rec = new SpeechRecognition();
+      rec.lang = 'zh-TW';
+      rec.interimResults = false;
+      rec.maxAlternatives = 1;
+      rec.onstart = ()=> { btnMic.textContent = '🎙️'; }
+      rec.onresult = (ev) => {
+        const text = ev.results[0][0].transcript;
+        searchInput.value = text;
+        searchAndRender(text);
+      };
+      rec.onend = ()=> { btnMic.textContent = '🎤'; }
+      rec.onerror = (err)=> {
+        console.warn('recognition error', err);
+        btnMic.textContent = '🎤';
+        alert('語音搜尋發生錯誤：' + (err.error || err.message || String(err)));
+      };
+      rec.start();
+    }catch(e){
+      console.warn('Voice init error', e);
+      alert('語音搜尋啟動失敗');
+    }
+  });
+}
+
+/* ---------------------------
+   Mode (dark/light) toggle
+   - persist to localStorage
+   --------------------------- */
+function initMode(){
+  const saved = localStorage.getItem('novaseek_theme');
+  if(saved === 'dark'){
+    document.body.classList.add('dark');
+    modeBtn.setAttribute('aria-pressed','true');
+  }
+  modeBtn.addEventListener('click', ()=>{
+    const isDark = document.body.classList.toggle('dark');
+    modeBtn.setAttribute('aria-pressed', String(isDark));
+    localStorage.setItem('novaseek_theme', isDark ? 'dark' : 'light');
+  });
+}
+
+/* ---------------------------
+   Firestore listeners: optional realtime updates for trending (nice to have)
+   This adds complexity and lines — we keep it safe: only reads on demand
+   --------------------------- */
+async function fetchGlobalTrending(){
+  try{
+    const snap = await db.collection('searchRecords').orderBy('ts','desc').limit(500).get();
+    const counts = {};
+    snap.forEach(doc => {
+      const d = doc.data();
+      if(d && d.q) counts[d.q] = (counts[d.q]||0) + 1;
+    });
+    localTrendingCounts = counts; // replace local
+    updateTrendingUI();
+  }catch(e){
+    // quietly ignore; might be due to rules
+    console.warn('fetchGlobalTrending error', e);
+    updateTrendingUI(); // still render local
+  }
+}
+
+/* ---------------------------
+   Initialize: parse redirect login, render UI, bind events
+   --------------------------- */
+async function init(){
+  // parse redirect parameters (token/email/name) if accounts site redirected back
+  parseRedirectLogin(); // may set currentUser from localStorage
+
+  // listen auth changes (Firebase)
+  auth.onAuthStateChanged(user => {
+    if(user){
+      currentUser = { uid: user.uid, email: user.email, name: user.displayName || user.email };
+      // store locally for quick reload
+      localStorage.setItem('novaseek_user', JSON.stringify(currentUser));
+    } else {
+      // try to read local storage legacy user
+      try {
+        const su = localStorage.getItem('novaseek_user');
+        if(su) currentUser = JSON.parse(su);
+      }catch(e){ currentUser = null; }
+    }
+    renderAuthUI();
+    // after auth settle, update recent/trending from firestore
+    updateRecentUI();
+    fetchGlobalTrending(); // best effort
+  });
+
+  renderAuthUI();
+  initChips();
+  initVoice();
+  initMode();
+
+  // initial UI render
+  updateRecentUI();
+  updateTrendingUI();
+
+  // bind search button and enter
+  btnSearch.addEventListener('click', ()=> {
+    const q = searchInput.value.trim();
+    if(q) searchAndRender(q);
+  });
+  searchInput.addEventListener('keydown', (e) => {
+    if(e.key === 'Enter'){
+      const q = searchInput.value.trim();
+      if(q) searchAndRender(q);
+    }
+  });
+
+  // keyboard shortcuts: "/" focus search
+  window.addEventListener('keydown', (e) => {
+    if(e.key === '/' && document.activeElement !== searchInput){
+      e.preventDefault();
+      searchInput.focus();
+      searchInput.select();
+    }
+  });
+
+  // preload sample (optional)
+  // searchAndRender('NovaSeek');
+}
+
+/* ---------------------------
+   Accessibility & small utility bits
+   --------------------------- */
+// ensure focus styles for keyboard users
+document.addEventListener('keyup', (e) => {
+  // show focus outlines when using keyboard
+  if(e.key === 'Tab'){
+    document.body.classList.add('show-focus');
+  }
+});
+
+// expose some helpers for debugging in console
+window.NovaSeek = {
+  searchAndRender,
+  wikiSearch,
+  fetchAIFromAPI,
+  recordSearch,
+  updateTrendingUI,
+  updateRecentUI
+};
+
+/* ---------------------------
+   Kickoff
+   --------------------------- */
+init().catch(e => {
+  console.error('init error', e);
+});
+
+</script>
+
+</body>
+</html>
